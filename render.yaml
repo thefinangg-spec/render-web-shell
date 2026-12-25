@@ -1,18 +1,12 @@
 services:
   - type: web
     name: "ubuntu:24.04"
-    runtime: docker
-    plan: 0.5c-512mb
+    runtime: python
+    plan: free
     region: frankfurt
     branch: main
     autoDeployTrigger: commit
     numInstances: 1
-    dockerfilePath: ./Dockerfile
-    dockerContext: .
-    disk:
-      name: terminal-data
-      mountPath: /data
-      sizeGB: 1
-    envVars:
-      - key: SHELL_PASSWORD
-        generateValue: true
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT
+    healthCheckPath: /healthz
