@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b0d10">
+<title>Aura Audio</title><link rel="stylesheet" href="/styles.css"><script defer src="/app.js"></script>
+</head>
+<body>
+<div class="shell" id="shell">
+<aside class="sidebar" id="sidebar"><div class="side-head"><div><div class="side-title">♫ Your music</div><div class="side-count" id="sideCount">0 tracks</div></div><button class="icon close" id="sidebarClose" aria-label="Hide library">×</button></div><div class="track-list" id="trackList"><p class="empty">Your added songs will appear here.</p></div><button class="add side-add" id="sidebarAdd">＋ Add music</button></aside>
+<main class="player">
+<header class="top"><div class="brand-area"><button class="icon" id="sidebarToggle" aria-label="Toggle library">☰</button><a class="brand" href="/">aura<span>audio</span></a></div><button class="add" id="importButton">＋ Add music</button><input id="fileInput" type="file" accept="audio/*,.mp3,.flac,.m4a,.aac,.ogg,.wav,.opus" multiple hidden></header>
+<section class="stage"><div class="cover" id="coverFrame"><img id="coverImage" alt="Album artwork" hidden><div class="placeholder" id="coverPlaceholder"><div class="record"><i></i></div><small>AURA AUDIO</small></div><button class="cover-edit" id="coverChange" aria-label="Choose cover">＋</button><input id="coverInput" type="file" accept="image/*" hidden></div>
+<div class="details"><div class="track-title" id="trackTitle">Nothing playing</div><div class="artist" id="trackArtist">Add a song to begin</div></div>
+<div class="transport"><div class="times"><span id="currentTime">0:00</span><span id="duration">0:00</span></div><input class="seek" id="seekBar" type="range" min="0" max="1000" value="0" aria-label="Seek"><div class="controls"><button class="control" id="shuffleButton" aria-label="Shuffle">⤨</button><button class="control" id="previousButton" aria-label="Previous">|◀</button><button class="play" id="playButton" aria-label="Play">▶</button><button class="control" id="nextButton" aria-label="Next">▶|</button><button class="control" id="repeatButton" aria-label="Repeat">↻</button></div></div></section>
+<footer class="bottom"><span id="libraryStatus">YOUR MUSIC · 0 TRACKS</span><label class="volume">◖ <input id="volumeBar" type="range" min="0" max="1" step=".01" value=".75"></label></footer><div class="toast" id="toast" role="status"></div><audio id="audio" preload="metadata"></audio>
+</main></div></body></html>
