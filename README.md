@@ -1,17 +1,24 @@
-# Render Web Shell
+# Ubuntu 24.04 Browser Shell
 
-A minimal browser-based Bash shell, packaged with Docker and deployable to Render.
+A browser-accessible Ubuntu 24.04 Bash terminal using ttyd, deployed on Render.
+
+## Access
+
+Open the Render service's HTTPS URL. The terminal uses HTTP Basic Authentication:
+- Username: `shell`
+- Password: the generated `SHELL_PASSWORD` secret in Render's Environment settings.
+
+## Persistence
+
+The attached Render disk is mounted at `/data`:
+- Home directory: `/data/home/terminal`
+- Working directory: `/data/workspace`
+
+Only files beneath `/data` persist. The rest of the container filesystem is recreated on deploy/restart. Add system packages to the Dockerfile if they must survive redeploys.
 
 ## Security
 
-- The terminal is protected with HTTP Basic Authentication (username: `shell`).
-- Set a long, unique `SHELL_PASSWORD` in the Render service environment before using it.
-- The shell runs as an unprivileged Linux user inside the container.
-- This is an interactive shell with write access to its container. Do not expose it without a strong password.
-- The free Render filesystem is ephemeral; files created in the container can disappear after restarts or redeploys.
-
-## Deploy
-
-This repository includes a Render Blueprint in `render.yaml`. Create the Blueprint from this repository, set the required `SHELL_PASSWORD` secret, and apply the plan.
-
-The service listens on Render's `PORT` (defaulted to 10000).
+- ttyd binds to Render's assigned `PORT` on `0.0.0.0`.
+- Basic Authentication is enabled.
+- The interactive shell runs as the unprivileged `terminal` user.
+- No SSH daemon or public port 22 is exposed.
