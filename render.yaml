@@ -1,14 +1,18 @@
 services:
   - type: web
-    name: render-web-shell
+    name: "ubuntu:24.04"
     runtime: docker
-    plan: free
+    plan: 0.5c-512mb
     region: frankfurt
+    branch: main
+    autoDeployTrigger: commit
+    numInstances: 1
     dockerfilePath: ./Dockerfile
     dockerContext: .
-    healthCheckPath: /
+    disk:
+      name: terminal-data
+      mountPath: /data
+      sizeGB: 1
     envVars:
       - key: SHELL_PASSWORD
-        sync: false
-      - key: PORT
-        value: "10000"
+        generateValue: true
