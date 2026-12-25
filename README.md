@@ -1,24 +1,20 @@
-# Ubuntu 24.04 Browser Shell
+# Flask Hello World
 
-A browser-accessible Ubuntu 24.04 Bash terminal using ttyd, deployed on Render.
+A minimal Python Flask app for Render's free web-service plan.
 
-## Access
+## Run locally
 
-Open the Render service's HTTPS URL. The terminal uses HTTP Basic Authentication:
-- Username: `shell`
-- Password: the generated `SHELL_PASSWORD` secret in Render's Environment settings.
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+flask --app app run
+```
 
-## Persistence
+Open http://127.0.0.1:5000.
 
-The attached Render disk is mounted at `/data`:
-- Home directory: `/data/home/terminal`
-- Working directory: `/data/workspace`
+## Deploy on Render
 
-Only files beneath `/data` persist. The rest of the container filesystem is recreated on deploy/restart. Add system packages to the Dockerfile if they must survive redeploys.
+The Render Blueprint uses the free plan, Frankfurt region, and Python runtime. It installs dependencies from `requirements.txt` and starts Gunicorn. No paid disk, secret, or payment information is configured by this project.
 
-## Security
-
-- ttyd binds to Render's assigned `PORT` on `0.0.0.0`.
-- Basic Authentication is enabled.
-- The interactive shell runs as the unprivileged `terminal` user.
-- No SSH daemon or public port 22 is exposed.
+The free service may spin down after inactivity; its local filesystem is ephemeral.
