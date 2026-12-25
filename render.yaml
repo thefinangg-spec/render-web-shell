@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: render-web-shell
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /
+    envVars:
+      - key: SHELL_PASSWORD
+        sync: false
+      - key: PORT
+        value: "10000"
