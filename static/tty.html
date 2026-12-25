@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="dark">
+  <title>Web TTY · Aura Audio Host</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/xterm@5.3.0/css/xterm.css">
+  <style>
+    *{box-sizing:border-box}body{margin:0;background:#101113;color:#e8e9eb;font:14px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;min-height:100vh;display:grid;place-items:center;padding:22px}
+    .shell{width:min(1100px,100%);border:1px solid #303238;border-radius:14px;background:#17181b;overflow:hidden;box-shadow:0 24px 80px #0008}
+    header{height:54px;padding:0 18px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #303238;background:#1c1d21}
+    .brand{display:flex;gap:10px;align-items:center;font-weight:650}.dot{width:9px;height:9px;border-radius:50%;background:#a5d6a7;box-shadow:0 0 12px #a5d6a755}
+    .muted{color:#8e929b;font-size:12px}.actions{display:flex;gap:8px;align-items:center}
+    button{border:1px solid #41444c;border-radius:8px;background:#25272c;color:#eee;padding:7px 12px;font:inherit;cursor:pointer}button:hover{background:#30333a}
+    #terminal{height:min(72vh,720px);min-height:360px;padding:12px;background:#101113}
+    .foot{padding:10px 16px;border-top:1px solid #303238;color:#8e929b;font-size:12px;display:flex;justify-content:space-between}
+    #login{padding:34px;max-width:420px;margin:auto}#login h1{font-size:20px;margin:0 0 8px}#login p{color:#9a9da5;margin:0 0 20px}
+    input{width:100%;padding:12px;border:1px solid #41444c;border-radius:8px;background:#101113;color:#fff;font:inherit;margin-bottom:12px}
+    #error{color:#ff8585;min-height:20px;font-size:12px;margin:4px 0 12px}[hidden]{display:none!important}
+    @media(max-width:600px){body{padding:0}.shell{border-radius:0;min-height:100vh}#terminal{height:78vh;min-height:300px}.foot{gap:10px;flex-wrap:wrap}}
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <div class="brand"><span class="dot"></span><span>WEB TTY</span><span class="muted">/ ubuntu-24-04-qm18</span></div>
+      <div class="actions"><span id="status" class="muted">Locked</span><button id="reconnect" hidden>Reconnect</button><button id="logout" hidden>Lock</button></div>
+    </header>
+    <section id="login"><h1>Authentication required</h1><p>Enter the terminal password to open your private shell session.</p>
+      <form id="login-form"><input id="password" type="password" autocomplete="current-password" placeholder="Terminal password" required><div id="error"></div><button type="submit">Unlock terminal</button></form>
+    </section>
+    <section id="terminal" hidden></section>
+    <div class="foot"><span>Interactive bash · live PTY · session starts in /tmp</span><span>WebSocket: TLS/WSS</span></div>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/xterm@5.3.0/lib/xterm.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xterm-addon-fit@0.8.0/lib/xterm-addon-fit.js"></script>
+  <script src="/tty.js"></script>
+</body></html>
