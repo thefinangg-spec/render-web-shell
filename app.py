@@ -97,10 +97,15 @@ def list_music():
                 suffix = Path(key).suffix.lower()
                 if suffix not in AUDIO_EXTENSIONS:
                     continue
+                try:
+                    metadata = client.head_object(Bucket=os.environ["DBBYTE_BUCKET"], Key=key).get("Metadata", {})
+                except Exception:
+                    metadata = {}
+                original_name = metadata.get("original-filename", Path(key).name.split("-", 1)[-1])
                 tracks.append({
                     "id": key,
-                    "name": Path(key).stem,
-                    "artist": "",
+                    "name": metadata.get("track-title") or Path(original_name).stem,
+                    "artist": metadata.get("track-artist", ""),
                     "url": public_audio_url(key),
                     "size": item.get("Size", 0),
                     "lastModified": item.get("LastModified").isoformat() if item.get("LastModified") else "",
