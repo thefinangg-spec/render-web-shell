@@ -106,6 +106,7 @@ def list_music():
                     "id": key,
                     "name": metadata.get("track-title") or Path(original_name).stem,
                     "artist": metadata.get("track-artist", ""),
+                    "cover": public_audio_url(metadata["cover-key"]) if metadata.get("cover-key") else "",
                     "url": public_audio_url(key),
                     "size": item.get("Size", 0),
                     "lastModified": item.get("LastModified").isoformat() if item.get("LastModified") else "",
@@ -155,9 +156,18 @@ def upload_music():
                     if meta.get("sha256") == digest: return jsonify(error="Duplicate detected: this audio file is already in the shared library.", duplicate=True), 409
                 except Exception: continue
         key = f"music/{uuid.uuid4().hex}-{original}"
-        client.upload_fileobj(io.BytesIO(data), os.environ["DBBYTE_BUCKET"], key, ExtraArgs={"ContentType": AUDIO_MIME[suffix], "Metadata": {"original-filename": original[:200], "track-title": title, "track-artist": artist, "sha256": digest}})
+        metadata = {"original-filename": original[:200], "track-title": title, "track-artist": artist, "sha256": digest}
+        cover = request.files.get("cover")
+        if cover and cover.filename:
+            cover_data = cover.stream.read(2 * 1024 * 1024 + 1)
+            if len(cover_data) > 2 * 1024 * 1024: return jsonify(error="Album artwork exceeds 2 MB."), 413
+            if cover.mimetype not in ("image/jpeg", "image/png", "image/webp", "image/gif"): return jsonify(error="Unsupported album artwork format."), 415
+            cover_key = f"artwork/{uuid.uuid4().hex}"
+            client.upload_fileobj(io.BytesIO(cover_data), os.environ["DBBYTE_BUCKET"], cover_key, ExtraArgs={"ContentType": cover.mimetype})
+            metadata["cover-key"] = cover_key
+        client.upload_fileobj(io.BytesIO(data), os.environ["DBBYTE_BUCKET"], key, ExtraArgs={"ContentType": AUDIO_MIME[suffix], "Metadata": metadata})
         with _upload_lock: _upload_attempts.setdefault(ip, []).append(now)
-        return jsonify(track={"id":key,"name":title,"artist":artist,"url":public_audio_url(key),"size":len(data)}), 201
+        return jsonify(track={"id":key,"name":title,"artist":artist,"url":public_audio_url(key),"cover":public_audio_url(metadata["cover-key"]) if metadata.get("cover-key") else "","size":len(data)}), 201
     except Exception:
         app.logger.exception("DBByte upload failed")
         return jsonify(error="Upload failed. Please try again."), 502
