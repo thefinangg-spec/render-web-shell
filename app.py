@@ -1,4 +1,6 @@
 import json
+import hashlib
+import io
 import os
 import select
 import struct
@@ -27,7 +29,7 @@ app.config.update(
     SESSION_COOKIE_HTTPONLY=True,
     SESSION_COOKIE_SAMESITE="Lax",
     PERMANENT_SESSION_LIFETIME=60 * 60 * 8,
-    MAX_CONTENT_LENGTH=80 * 1024 * 1024,
+    MAX_CONTENT_LENGTH=22 * 1024 * 1024,
 )
 sock = Sock(app)
 _shell_slot = threading.BoundedSemaphore(1)
@@ -37,6 +39,7 @@ _upload_attempts = {}
 _upload_lock = threading.Lock()
 
 AUDIO_EXTENSIONS = {".mp3", ".flac", ".m4a", ".aac", ".ogg", ".wav", ".opus", ".wma"}
+MAX_AUDIO_BYTES = 18 * 1024 * 1024
 AUDIO_MIME = {
     ".mp3": "audio/mpeg", ".flac": "audio/flac", ".m4a": "audio/mp4",
     ".aac": "audio/aac", ".ogg": "audio/ogg", ".wav": "audio/wav",
@@ -94,10 +97,16 @@ def list_music():
                 suffix = Path(key).suffix.lower()
                 if suffix not in AUDIO_EXTENSIONS:
                     continue
+                try:
+                    metadata = client.head_object(Bucket=os.environ["DBBYTE_BUCKET"], Key=key).get("Metadata", {})
+                except Exception:
+                    metadata = {}
+                original_name = metadata.get("original-filename", Path(key).name.split("-", 1)[-1])
                 tracks.append({
                     "id": key,
-                    "name": Path(key).stem,
-                    "artist": "",
+                    "name": metadata.get("track-title") or Path(original_name).stem,
+                    "artist": metadata.get("track-artist", ""),
+                    "cover": public_audio_url(metadata["cover-key"]) if metadata.get("cover-key") else "",
                     "url": public_audio_url(key),
                     "size": item.get("Size", 0),
                     "lastModified": item.get("LastModified").isoformat() if item.get("LastModified") else "",
@@ -111,47 +120,57 @@ def list_music():
 
 @app.post("/api/music/upload")
 def upload_music():
-    if not storage_configured():
-        return jsonify(error="Music storage is not configured yet."), 503
-
-    ip = request.remote_addr or "unknown"
-    now = time.monotonic()
-    with _upload_lock:
-        recent = [t for t in _upload_attempts.get(ip, []) if now - t < 3600]
-        if len(recent) >= 10:
-            return jsonify(error="Upload limit reached. Try again later."), 429
-        _upload_attempts[ip] = recent
-
+    if not storage_configured(): return jsonify(error="Music storage is not configured yet."), 503
     uploaded = request.files.get("file")
-    if not uploaded or not uploaded.filename:
-        return jsonify(error="Choose an audio file first."), 400
-
+    if not uploaded or not uploaded.filename: return jsonify(error="Choose an audio file first."), 400
     original = secure_filename(uploaded.filename)
     suffix = Path(original).suffix.lower()
-    if suffix not in AUDIO_EXTENSIONS:
-        return jsonify(error="Unsupported audio format."), 415
-
-    key = f"music/{uuid.uuid4().hex}-{original}"
+    if suffix not in AUDIO_EXTENSIONS: return jsonify(error="Unsupported audio format."), 415
+    data = uploaded.stream.read(MAX_AUDIO_BYTES + 1)
+    if len(data) > MAX_AUDIO_BYTES: return jsonify(error="File exceeds the 18 MB maximum."), 413
+    if not data: return jsonify(error="The selected file is empty."), 400
+    signatures = {
+        ".mp3": lambda x: x.startswith(b"ID3") or (len(x)>1 and x[0]==255 and (x[1]&224)==224),
+        ".flac": lambda x: x.startswith(b"fLaC"),
+        ".m4a": lambda x: len(x)>=8 and x[4:8]==b"ftyp",
+        ".aac": lambda x: len(x)>1 and x[0]==255 and (x[1]&246)==240,
+        ".ogg": lambda x: x.startswith(b"OggS"), ".opus": lambda x: x.startswith(b"OggS"),
+        ".wav": lambda x: len(x)>=12 and x[:4]==b"RIFF" and x[8:12]==b"WAVE",
+        ".wma": lambda x: x.startswith(bytes.fromhex("3026B2758E66CF11A6D900AA0062CE6C")),
+    }
+    if not signatures[suffix](data): return jsonify(error="File content does not match its audio extension."), 415
+    digest = hashlib.sha256(data).hexdigest()
+    ip = request.remote_addr or "unknown"; now = time.monotonic()
+    with _upload_lock:
+        recent = [t for t in _upload_attempts.get(ip, []) if now-t<3600]
+        if len(recent)>=10: return jsonify(error="Upload limit reached. Try again later."), 429
+        _upload_attempts[ip] = recent
+    title = (request.form.get("title") or Path(original).stem).strip()[:180] or Path(original).stem
+    artist = (request.form.get("artist") or "").strip()[:180]
+    client = s3_client()
     try:
-        content_type = uploaded.mimetype or AUDIO_MIME.get(suffix, "application/octet-stream")
-        s3_client().upload_fileobj(
-            uploaded,
-            os.environ["DBBYTE_BUCKET"],
-            key,
-            ExtraArgs={"ContentType": content_type, "Metadata": {"original-filename": original[:200]}},
-        )
-        with _upload_lock:
-            _upload_attempts.setdefault(ip, []).append(now)
-        return jsonify(track={
-            "id": key,
-            "name": Path(original).stem,
-            "artist": "",
-            "url": public_audio_url(key),
-        }), 201
+        for page in client.get_paginator("list_objects_v2").paginate(Bucket=os.environ["DBBYTE_BUCKET"], Prefix="music/"):
+            for item in page.get("Contents", []):
+                try:
+                    meta = client.head_object(Bucket=os.environ["DBBYTE_BUCKET"], Key=item["Key"]).get("Metadata", {})
+                    if meta.get("sha256") == digest: return jsonify(error="Duplicate detected: this audio file is already in the shared library.", duplicate=True), 409
+                except Exception: continue
+        key = f"music/{uuid.uuid4().hex}-{original}"
+        metadata = {"original-filename": original[:200], "track-title": title, "track-artist": artist, "sha256": digest}
+        cover = request.files.get("cover")
+        if cover and cover.filename:
+            cover_data = cover.stream.read(2 * 1024 * 1024 + 1)
+            if len(cover_data) > 2 * 1024 * 1024: return jsonify(error="Album artwork exceeds 2 MB."), 413
+            if cover.mimetype not in ("image/jpeg", "image/png", "image/webp", "image/gif"): return jsonify(error="Unsupported album artwork format."), 415
+            cover_key = f"artwork/{uuid.uuid4().hex}"
+            client.upload_fileobj(io.BytesIO(cover_data), os.environ["DBBYTE_BUCKET"], cover_key, ExtraArgs={"ContentType": cover.mimetype})
+            metadata["cover-key"] = cover_key
+        client.upload_fileobj(io.BytesIO(data), os.environ["DBBYTE_BUCKET"], key, ExtraArgs={"ContentType": AUDIO_MIME[suffix], "Metadata": metadata})
+        with _upload_lock: _upload_attempts.setdefault(ip, []).append(now)
+        return jsonify(track={"id":key,"name":title,"artist":artist,"url":public_audio_url(key),"cover":public_audio_url(metadata["cover-key"]) if metadata.get("cover-key") else "","size":len(data)}), 201
     except Exception:
         app.logger.exception("DBByte upload failed")
         return jsonify(error="Upload failed. Please try again."), 502
-
 
 @app.get("/tty")
 def tty_page():

@@ -1,17 +1,18 @@
-# Aura Audio — Glass Edition
+# AURA Audio
 
-A browser-based local music player hosted on Render.
+AURA is a browser-based music player backed by a shared DBByte object-storage library.
 
 ## Features
-- Add multiple local audio files and play them from the library sidebar.
-- Album artwork, track title and artist metadata.
-- Play/pause, previous/next, shuffle and repeat.
-- Seek and volume controls.
-- Collapsible library sidebar.
-- Manual album-cover selection.
+- Responsive desktop and mobile music player.
+- Shared uploaded audio catalog with editable title/artist metadata and upload progress.
+- 18 MiB per-file maximum, supported audio extension allowlist, server-side signature checks and SHA-256 duplicate detection.
+- Browser-local playlists and favorites. No account or authentication is required for playlists; they remain on the current browser and do not sync across devices.
+- Dark, light and system appearance modes, accent presets and album-art ambient color tinting when cover art is available.
+- Existing web terminal remains at `/tty`.
 
-## Deployment
-The app is served by Flask and Gunicorn on Render's free web-service plan. No paid disk or payment information is configured.
+## Deployment and storage
+Configure DBByte credentials and `FLASK_SECRET_KEY` as private Render environment variables. Never commit secrets.
+Required DBByte variables: `DBBYTE_ACCESS_KEY_ID`, `DBBYTE_SECRET_ACCESS_KEY`, `DBBYTE_BUCKET`, `DBBYTE_CDN_TOKEN`; optional `DBBYTE_ENDPOINT`, `DBBYTE_REGION`.
 
-## Browser behavior
-Audio files and selected cover images are processed locally in your browser. This hosted site does not upload music to the server. The library and manually selected covers are session-only and reset when the page is closed. Embedded artwork metadata is read using jsmediatags from a CDN, so automatic metadata reading requires internet access.
+## Upload security
+Allowed extensions: MP3, FLAC, M4A, AAC, OGG, WAV, OPUS and WMA. The server verifies basic file signatures and uses server-generated object keys. Client-provided MIME types are not trusted. Audio uploads are shared with all visitors; playlists and favorites are local to the browser.
