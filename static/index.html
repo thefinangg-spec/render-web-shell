@@ -1,49 +1,60 @@
 <!doctype html>
 <html lang="en" data-theme="dark">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#090a0d"><title>AURA — Your music, your space</title>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070907"><meta name="color-scheme" content="dark">
+<title>AURA — Your music, your space</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/styles.css">
 <script defer src="https://cdn.jsdelivr.net/npm/jsmediatags@3.9.7/dist/jsmediatags.min.js"></script><script defer src="/app.js"></script>
 </head>
 <body>
-<div class="ambient" id="ambient" aria-hidden="true"><div class="ambient-orb ambient-orb-a"></div><div class="ambient-orb ambient-orb-b"></div></div>
-<div class="app-shell">
-<aside class="sidebar" id="sidebar">
- <div class="side-brand"><span class="brand-mark">a</span><span>AURA</span><button class="icon-btn mobile-close" id="sidebarClose" aria-label="Close navigation">×</button></div>
- <div class="side-kicker">YOUR SPACE</div>
- <nav class="side-nav"><button class="nav-item active" data-view="library"><span class="nav-symbol">▤</span><span>Music library</span><small id="sideCount">0</small></button><button class="nav-item" data-view="favorites"><span class="nav-symbol">♡</span><span>Favorites</span></button></nav>
- <div class="playlist-head"><span class="side-kicker">PLAYLISTS</span><button class="icon-btn add-playlist" id="newPlaylist" aria-label="Create playlist">＋</button></div>
- <div id="playlistList" class="playlist-list"></div>
- <div class="sidebar-bottom"><div class="storage-note"><i></i><span>Shared music library</span></div><button class="nav-item settings-link" id="settingsOpen"><span class="nav-symbol">⚙</span><span>Appearance</span></button><div class="side-version">AURA AUDIO · PERSONAL PLAYER</div></div>
-</aside>
-<main class="main">
- <header class="topbar"><div class="top-left"><button class="icon-btn sidebar-toggle" id="sidebarToggle" aria-label="Toggle navigation">☰</button><div class="breadcrumb" id="viewHeading">Your library <span>/</span> All tracks</div></div><div class="top-actions"><label class="search"><span>⌕</span><input id="searchInput" type="search" placeholder="Search your music…" aria-label="Search music"></label><button class="primary-btn" id="importButton"><span>＋</span> Add music</button><input id="fileInput" type="file" accept=".mp3,.flac,.m4a,.aac,.ogg,.wav,.opus,.wma,audio/*" multiple hidden></div></header>
- <section class="content">
-  <div class="welcome-row"><div><div class="eyebrow">YOUR SOUND, YOUR SPACE</div><h1 id="pageTitle">Your library</h1><p id="pageSubtitle">A home for the music you love.</p></div><div class="library-meta"><i></i><span id="libraryStatus">Connecting…</span></div></div>
-  <section class="player-stage" aria-label="Now playing">
-   <div class="hero-art-column"><div class="artwork-wrap"><div class="art-placeholder" id="coverPlaceholder"><span>♫</span><small>YOUR SOUND, IN FULL COLOR</small></div><img id="coverImage" alt="Album artwork" hidden></div><div class="art-caption"><span class="art-caption-dot"></span> THE CURRENT MOMENT</div></div>
-   <div class="hero-controls-column"><div class="now-label"><span class="live-dot"></span> NOW PLAYING</div><div class="now-info"><div class="now-title" id="trackTitle">Nothing playing</div><div class="now-artist" id="trackArtist">Choose a track to begin</div></div>
-    <div class="player-progress"><div class="time-row"><span id="currentTime">0:00</span><span id="duration">0:00</span></div><input id="seekBar" class="range seek" type="range" min="0" max="1000" value="0" aria-label="Seek"></div>
-    <div class="player-controls"><button class="icon-btn" id="shuffleButton" aria-label="Shuffle">⤨</button><button class="icon-btn" id="previousButton" aria-label="Previous track">|◀</button><button class="play-btn" id="playButton" aria-label="Play or pause">▶</button><button class="icon-btn" id="nextButton" aria-label="Next track">▶|</button><button class="icon-btn" id="repeatButton" aria-label="Repeat">↻</button></div>
-    <div class="volume-row"><span>◖</span><input id="volumeBar" class="range" type="range" min="0" max="1" step=".01" value=".75" aria-label="Volume"><span id="volumeValue">75%</span></div>
-    <div class="player-foot">LET THE MUSIC TAKE ITS SPACE</div>
-   </div>
+<div class="phone-app">
+ <header class="topbar"><button class="brand" data-view="home" aria-label="AURA Home"><span class="brand-glyph">a</span><span>AURA</span></button><div class="top-actions"><button class="round-btn" id="searchShortcut" aria-label="Search">⌕</button><button class="avatar" id="settingsOpen" aria-label="Settings">A</button></div></header>
+ <main class="screens">
+  <section class="screen active" id="homeScreen">
+   <div class="greeting"><div class="eyebrow">YOUR SOUNDTRACK STARTS HERE</div><h1>Discover<br><em>New Music</em></h1><p>Find your next favorite track.</p></div>
+   <button class="discover-hero" id="discoverPlay"><div class="hero-shade"></div><img id="discoverCover" alt="" hidden><div class="hero-copy"><span class="pill-live">AURA PICKS</span><strong id="discoverTitle">Your next favorite<br>is waiting.</strong><small id="discoverArtist">Explore your collection</small><span class="explore-cta">▶ &nbsp; Explore Now</span></div><div class="hero-disc">♫</div></button>
+   <div class="quick-cats"><button data-quick="charts"><span>▥</span><small>Top Charts</small></button><button data-quick="favorites"><span>☻</span><small>Mood</small></button><button data-quick="genres"><span>♫</span><small>Genres</small></button><button data-quick="new"><span>✦</span><small>New Releases</small></button></div>
+   <div class="section-title"><h2>Recently Played</h2><button data-goto="library">See All ›</button></div>
+   <div class="recent-list" id="recentList"><div class="empty-note">Your recently played tracks will appear here.</div></div>
+   <div class="section-title section-gap"><h2>Made for your mood</h2><button data-goto="library">Explore ›</button></div>
+   <div class="mood-cards"><button class="mood-card mood-one" data-quick="favorites"><span>♥</span><strong>Your Favorites</strong><small>Your personal rotation</small></button><button class="mood-card mood-two" data-quick="new"><span>✦</span><strong>Fresh Finds</strong><small>Recently added music</small></button></div>
   </section>
-  <section class="queue-panel"><div class="section-head"><div><div class="eyebrow">THE NEXT CHAPTER</div><h2>Up next</h2></div><span class="queue-hint">YOUR LISTENING FLOW</span></div><div id="upNextList" class="queue-list"><p class="queue-empty">Your upcoming tracks will appear here.</p></div></section>
-  <section class="library-panel library-below"><div class="panel-head"><div><div class="eyebrow">YOUR COLLECTION</div><h2 id="listTitle">All tracks</h2><p id="listSub">Recently added to the shared library</p></div><button class="sort-btn" id="sortButton">Recently added⌄</button></div><div class="track-table-head"><span>TRACK</span><span>DATE ADDED</span><span>SIZE</span><span></span></div><div id="trackList" class="track-list">Loading your music…</div></section>
- </section>
-</main>
+  <section class="screen" id="searchScreen">
+   <div class="screen-heading"><div class="eyebrow">FIND YOUR FREQUENCY</div><h1>Search</h1><p>Find a track, artist, or a moment.</p></div>
+   <label class="search-field"><span>⌕</span><input id="searchInput" type="search" placeholder="What do you want to hear?" autocomplete="off"></label>
+   <div class="section-title"><h2 id="searchHeading">Your music</h2><span class="subtle" id="searchCount"></span></div>
+   <div class="search-results" id="searchResults"><div class="empty-note">Start typing to search your library.</div></div>
+  </section>
+  <section class="screen" id="libraryScreen">
+   <div class="screen-heading library-heading"><div><div class="eyebrow">ALL YOUR SOUND, IN ONE PLACE</div><h1>Your <em>Library</em></h1></div><button class="round-btn" id="importButton" aria-label="Add music">＋</button></div>
+   <div class="filter-pills"><button class="filter-pill selected" data-filter="playlists">♫ &nbsp;Playlists</button><button class="filter-pill" data-filter="artists">Artists</button><button class="filter-pill" data-filter="albums">Albums</button><button class="filter-pill" data-filter="tracks">Tracks</button></div>
+   <div id="playlistView">
+    <div class="section-title"><h2>My Playlists</h2><button id="newPlaylist">＋ New</button></div>
+    <div class="playlist-grid" id="playlistGrid"><button class="playlist-card create-card" id="newPlaylistCard"><span>＋</span><strong>Create playlist</strong><small>Private to this device</small></button></div>
+    <div class="section-title section-gap"><h2>Recently Added</h2><button data-filter="tracks">See All ›</button></div>
+    <div class="artist-list" id="recentArtists"></div>
+   </div>
+   <div class="library-tracks" id="libraryTracks" hidden><div class="section-title"><h2 id="libraryTrackHeading">All Tracks</h2><span class="subtle" id="libraryCount"></span></div><div id="trackRows"></div></div>
+  </section>
+  <section class="screen player-screen" id="playerScreen">
+   <div class="player-top"><button class="round-btn" id="playerBack" aria-label="Back">‹</button><span>NOW PLAYING</span><button class="round-btn" id="playerMore" aria-label="More">···</button></div>
+   <div class="big-cover" id="bigCover"><div class="cover-fallback">♫</div><img id="coverImage" alt="Album artwork" hidden></div>
+   <div class="player-trackline"><div><h1 id="trackTitle">Nothing playing</h1><p id="trackArtist">Choose a track to begin</p></div><button class="heart-btn" id="favoriteCurrent">♡</button></div>
+   <div class="full-progress"><input id="seekBar" class="range" type="range" min="0" max="1000" value="0" aria-label="Seek"><div class="time-row"><span id="currentTime">0:00</span><span id="duration">0:00</span></div></div>
+   <div class="full-controls"><button id="shuffleButton" aria-label="Shuffle">⤨</button><button id="previousButton" aria-label="Previous">|◀</button><button class="big-play" id="playButton" aria-label="Play or pause">▶</button><button id="nextButton" aria-label="Next">▶|</button><button id="repeatButton" aria-label="Repeat">↻</button></div>
+   <div class="player-extras"><span>◖</span><input id="volumeBar" class="range" type="range" min="0" max="1" step=".01" value=".75" aria-label="Volume"><span>⌁</span></div>
+   <div class="section-title up-next-head"><h2>Up Next</h2><button data-goto="library">See All ›</button></div><div class="up-next-list" id="upNextList"></div>
+  </section>
+ </main>
+ <div class="mini-player" id="miniPlayer"><button class="mini-open" id="miniOpen"><span class="mini-art"><span class="mini-fallback">♫</span><img id="dockCover" alt="" hidden></span><span class="mini-meta"><strong id="dockTitle">Nothing playing</strong><small id="dockArtist">Choose a track</small></span></button><div class="mini-actions"><button id="dockPrevious" aria-label="Previous">|◀</button><button class="mini-play" id="dockPlay" aria-label="Play or pause">▶</button><button id="dockNext" aria-label="Next">▶|</button></div><div class="mini-progress"><span id="dockProgress"></span></div></div>
+ <nav class="bottom-nav"><button class="tab active" data-view="home"><span>⌂</span><small>Home</small></button><button class="tab" data-view="search"><span>⌕</span><small>Search</small></button><button class="tab" data-view="library"><span>▤</span><small>Library</small></button></nav>
 </div>
-<div class="player-dock" id="playerDock">
- <div class="dock-track"><div class="dock-art"><div class="dock-art-placeholder">♫</div><img id="dockCover" alt="" hidden></div><div class="dock-copy"><strong id="dockTitle">Nothing playing</strong><small id="dockArtist">Choose a track</small></div></div>
- <div class="dock-center"><div class="dock-controls"><button class="dock-icon" id="dockPrevious" aria-label="Previous track">|◀</button><button class="dock-play" id="dockPlay" aria-label="Play or pause">▶</button><button class="dock-icon" id="dockNext" aria-label="Next track">▶|</button></div><div class="dock-progress"><span id="dockCurrentTime">0:00</span><input id="dockSeek" class="range" type="range" min="0" max="1000" value="0" aria-label="Playback position"><span id="dockDuration">0:00</span></div></div>
- <div class="dock-extra"><span class="dock-status"><i></i> PLAYING FROM YOUR LIBRARY</span><span class="dock-volume">◖ <input id="dockVolume" class="range" type="range" min="0" max="1" step=".01" value=".75" aria-label="Volume"></span></div>
-</div>
-<div class="modal-backdrop" id="uploadModal" hidden><section class="modal"><div class="modal-head"><div><div class="eyebrow">ADD TO THE LIBRARY</div><h2>Before it goes live</h2><p>Review the track details. Your original filename is preserved.</p></div><button class="icon-btn" id="uploadClose">×</button></div><div class="upload-file"><div class="file-icon">♫</div><div class="file-copy"><strong id="uploadFilename"></strong><small id="uploadFilesize"></small></div></div><div class="field"><label for="metadataTitle">TRACK TITLE</label><input id="metadataTitle" maxlength="180"></div><div class="field"><label for="metadataArtist">ARTIST</label><input id="metadataArtist" maxlength="180" placeholder="Unknown artist"></div><div id="uploadProgress" hidden><div class="progress-label"><span id="progressLabel">Uploading…</span><b id="progressPercent">0%</b></div><div class="progress-track"><span id="progressFill"></span></div></div><div class="modal-actions"><button class="secondary-btn" id="uploadCancel">Cancel</button><button class="primary-btn" id="uploadConfirm">Upload track</button></div><p class="modal-note">Audio only · 18 MB maximum per file · MP3, FLAC, M4A, AAC, OGG, WAV, OPUS, WMA</p></section></div>
-<div class="modal-backdrop" id="settingsModal" hidden><section class="modal"><div class="modal-head"><div><div class="eyebrow">MAKE IT YOURS</div><h2>Appearance</h2><p>Choose a look or let album artwork set the mood.</p></div><button class="icon-btn" id="settingsClose">×</button></div><div class="field"><label>COLOR MODE</label><div class="segmented"><button data-theme-choice="dark">Dark</button><button data-theme-choice="light">Light</button><button data-theme-choice="system">System</button></div></div><div class="field"><label>ACCENT COLOR</label><div class="swatches"><button data-accent="#c8a878" style="--swatch:#c8a878"></button><button data-accent="#86a8bd" style="--swatch:#86a8bd"></button><button data-accent="#9eaa92" style="--swatch:#9eaa92"></button><button data-accent="#c58e8e" style="--swatch:#c58e8e"></button><button data-accent="#a79bc8" style="--swatch:#a79bc8"></button><button data-accent="#e1e3e7" style="--swatch:#e1e3e7"></button></div></div><div class="field"><label>ALBUM ART AMBIENCE</label><label class="toggle-row"><span>Dynamic artwork colors<small>Tint the player background from the current cover.</small></span><input id="ambientToggle" type="checkbox" checked></label></div><div class="modal-actions"><button class="secondary-btn" id="settingsDone">Done</button></div></section></div>
-<div class="modal-backdrop" id="playlistModal" hidden><section class="modal"><div class="modal-head"><div><div class="eyebrow">YOUR COLLECTION</div><h2>New playlist</h2><p>Private to this browser. No account needed.</p></div><button class="icon-btn" id="playlistClose">×</button></div><div class="field"><label for="playlistName">PLAYLIST NAME</label><input id="playlistName" maxlength="60" placeholder="Late night listening"></div><div class="modal-actions"><button class="secondary-btn" id="playlistCancel">Cancel</button><button class="primary-btn" id="playlistCreate">Create playlist</button></div></section></div>
+<input id="fileInput" type="file" accept=".mp3,.flac,.m4a,.aac,.ogg,.wav,.opus,.wma,audio/*" multiple hidden>
+<div class="modal-backdrop" id="uploadModal" hidden><section class="modal"><div class="modal-head"><div><div class="eyebrow">ADD TO YOUR AURA</div><h2>Track details</h2><p>Review the information before uploading.</p></div><button class="modal-x" id="uploadClose">×</button></div><div class="upload-file"><div class="file-icon">♫</div><div class="file-copy"><strong id="uploadFilename"></strong><small id="uploadFilesize"></small></div></div><div class="field"><label for="metadataTitle">TRACK TITLE</label><input id="metadataTitle" maxlength="180"></div><div class="field"><label for="metadataArtist">ARTIST</label><input id="metadataArtist" maxlength="180" placeholder="Unknown artist"></div><div id="uploadProgress" hidden><div class="progress-label"><span id="progressLabel">Uploading…</span><b id="progressPercent">0%</b></div><div class="progress-track"><span id="progressFill"></span></div></div><div class="modal-actions"><button class="secondary-btn" id="uploadCancel">Cancel</button><button class="primary-btn" id="uploadConfirm">Upload track</button></div><p class="modal-note">Audio only · 18 MB maximum per file</p></section></div>
+<div class="modal-backdrop" id="playlistModal" hidden><section class="modal"><div class="modal-head"><div><div class="eyebrow">YOUR COLLECTION</div><h2>New playlist</h2><p>Private to this browser. No account needed.</p></div><button class="modal-x" id="playlistClose">×</button></div><div class="field"><label for="playlistName">PLAYLIST NAME</label><input id="playlistName" maxlength="60" placeholder="Late night listening"></div><div class="modal-actions"><button class="secondary-btn" id="playlistCancel">Cancel</button><button class="primary-btn" id="playlistCreate">Create playlist</button></div></section></div>
+<div class="modal-backdrop" id="settingsModal" hidden><section class="modal"><div class="modal-head"><div><div class="eyebrow">AURA SETTINGS</div><h2>Appearance</h2><p>Keep the atmosphere yours.</p></div><button class="modal-x" id="settingsClose">×</button></div><div class="field"><label>ALBUM ART AMBIENCE</label><label class="toggle-row"><span>Dynamic artwork colors<small>Color the background from the current cover.</small></span><input id="ambientToggle" type="checkbox" checked></label></div><div class="modal-actions"><button class="secondary-btn" id="settingsDone">Done</button></div></section></div>
 <div class="toast" id="toast"></div><audio id="audio" preload="metadata"></audio>
 </body></html>
