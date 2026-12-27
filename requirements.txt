@@ -3,3 +3,4 @@ Flask-Sock>=0.7,<1.0
 ptyprocess>=0.7,<1.0
 gunicorn>=22.0,<24.0
 boto3>=1.34,<2.0
+mutagen>=1.47,<2.0
